@@ -4,22 +4,39 @@ import { Button } from '../ui/button';
 import { Download, Loader2, RefreshCw } from 'lucide-react';
 import { generateReportImage, downloadBlob } from '../../lib/canvas';
 import { generateAICommentStream } from '../../lib/aiCommentStream';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { is2026Complete, getProgressText } from '../../lib/timeUtils';
+
+const FALLBACK_COMMENTS: Record<string, string> = {
+  zako: '哼，哥哥今年的代码也就那样啦，杂鱼杂鱼~不过嘛，姐姐还是勉强夸你一下，继续加油哦，别被我甩太远了呢！',
+  tsundere: '哼，别以为提交了这么多我就会夸你，这只是程序员的本分而已！不过……勉强承认你有点进步吧。才不是在关心你呢，笨蛋。',
+  wholesome: '辛苦啦~这一年真的很棒哦，无论遇到什么困难，姐姐都觉得你超级厉害！明年也要继续加油，记得照顾好自己，你是最棒的工程师！',
+  praise: '这一年你的努力和成长都很耀眼，每一次提交都是进步的见证。继续保持，未来一定会更好！',
+};
 
 export function FinalSlide() {
   const { slidesData, userData, updateAIComment, aiStyle, aiComment, setAIComment } = useAppStore();
   const [isDownloading, setIsDownloading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [streamingComment, setStreamingComment] = useState('');
+  const [generationError, setGenerationError] = useState<string | null>(null);
+  const autoGenerationStarted = useRef(false);
 
-  if (!slidesData || !userData || !aiStyle) return null;
+  const applyFallbackComment = (message: string) => {
+    const fallback = FALLBACK_COMMENTS[aiStyle || 'praise'] || FALLBACK_COMMENTS.praise;
+    setGenerationError(message);
+    updateAIComment(fallback);
+    setAIComment(fallback);
+    setStreamingComment(fallback);
+    setIsGenerating(false);
+  };
 
   const generateComment = async () => {
-    if (!slidesData || isGenerating) return;
+    if (!slidesData || !aiStyle || isGenerating) return;
 
     console.log('开始生成 AI 评论...');
     setIsGenerating(true);
+    setGenerationError(null);
     setAIComment(null);
     setStreamingComment('');
 
@@ -35,28 +52,41 @@ export function FinalSlide() {
           setStreamingComment(fullComment);
         },
         () => {
+          if (!fullComment.trim()) {
+            applyFallbackComment('AI 未返回内容');
+            return;
+          }
           updateAIComment(fullComment);
           setAIComment(fullComment);
+          setStreamingComment(fullComment);
           setIsGenerating(false);
         },
         (error: Error) => {
           console.error('Stream failed:', error);
-          setIsGenerating(false);
+          applyFallbackComment(error.message || 'AI 服务暂时不可用');
         }
       );
     } catch (error) {
       console.error('生成 AI 评论时出错:', error);
-      setIsGenerating(false);
+      applyFallbackComment(error instanceof Error ? error.message : 'AI 服务暂时不可用');
     }
   };
 
   useEffect(() => {
-    if (aiComment === null && !isGenerating && slidesData && aiStyle) {
-      generateComment();
-    } else if (aiComment) {
+    if (aiComment) {
       setStreamingComment(aiComment);
+      return;
+    }
+
+    // Only auto-generate once per visit. A failed request must not re-trigger
+    // this effect in a loop; the user can explicitly retry from the button.
+    if (!autoGenerationStarted.current && !isGenerating && slidesData && aiStyle) {
+      autoGenerationStarted.current = true;
+      void generateComment();
     }
   }, [slidesData, aiStyle, aiComment, isGenerating]);
+
+  if (!slidesData || !userData || !aiStyle) return null;
 
   const handleDownload = async () => {
     setIsDownloading(true);
@@ -114,13 +144,13 @@ export function FinalSlide() {
           <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 min-h-[240px] flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-white">AI 年度总结</h3>
-              {!isGenerating && aiComment && (
+              {!isGenerating && (aiComment || generationError) && (
                 <button
                   onClick={generateComment}
                   className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#10b981] hover:text-[#34d399] border border-[#10b981]/30 hover:border-[#10b981]/50 rounded-lg transition-all hover:bg-[#10b981]/10"
                 >
                   <RefreshCw className="w-4 h-4" />
-                  <span>重新生成</span>
+                  <span>{generationError ? '重试' : '重新生成'}</span>
                 </button>
               )}
             </div>
@@ -132,18 +162,25 @@ export function FinalSlide() {
                   <span className="text-xs text-gray-500">这可能需要几秒钟</span>
                 </div>
               ) : (
-                <p className="text-base text-gray-300 leading-relaxed italic max-w-3xl text-left w-full">
-                  "{isGenerating ? streamingComment : (aiComment || streamingComment)}"
-                  {isGenerating && (
-                    <motion.span
-                      animate={{ opacity: [1, 0.3, 1] }}
-                      transition={{ duration: 0.8, repeat: Infinity }}
-                      className="inline-block ml-1 text-[#10b981]"
-                    >
-                      ▊
-                    </motion.span>
+                <div className="w-full">
+                  <p className="text-base text-gray-300 leading-relaxed italic max-w-3xl text-left w-full">
+                    "{isGenerating ? streamingComment : (aiComment || streamingComment)}"
+                    {isGenerating && (
+                      <motion.span
+                        animate={{ opacity: [1, 0.3, 1] }}
+                        transition={{ duration: 0.8, repeat: Infinity }}
+                        className="inline-block ml-1 text-[#10b981]"
+                      >
+                        ▊
+                      </motion.span>
+                    )}
+                  </p>
+                  {generationError && (
+                    <p className="text-xs text-amber-400/80 text-left mt-3">
+                      AI 服务暂时不可用（{generationError}），已显示内置评论。可以点击“重试”重新生成。
+                    </p>
                   )}
-                </p>
+                </div>
               )}
             </div>
           </div>
@@ -188,4 +225,3 @@ export function FinalSlide() {
     </div>
   );
 }
-

@@ -10,10 +10,15 @@ export class AIService {
       return null;
     }
 
-    return new OpenAI({
-      apiKey: config.AI_API_KEY,
-      baseURL: config.AI_API_URL,
-    });
+    try {
+      return new OpenAI({
+        apiKey: config.AI_API_KEY,
+        baseURL: config.AI_API_URL,
+      });
+    } catch (error) {
+      logger.warn('Failed to initialize AI client, using fallback comments:', error instanceof Error ? error.message : error);
+      return null;
+    }
   }
 
   static async generateComment(request: AICommentRequest, config: AppConfig): Promise<string> {

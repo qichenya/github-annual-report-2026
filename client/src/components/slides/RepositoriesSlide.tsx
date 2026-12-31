@@ -3,11 +3,15 @@ import { useAppStore } from '../../store/useAppStore';
 import { ExternalLink, Star, GitFork, GitCommit, FileText, Sparkles, RefreshCw } from 'lucide-react';
 import { analyzeCommitMessages } from '../../lib/commitAnalyzer';
 import { generateAIAnalysisStream } from '../../lib/aiAnalysisStream';
-import { useMemo, useEffect, useState, useCallback } from 'react';
+import { useMemo, useEffect, useState, useCallback, useRef } from 'react';
+
+const FALLBACK_ANALYSIS = '你的代码风格简洁明了，项目维护良好。';
 
 export function RepositoriesSlide() {
   const { slidesData, aiStyle, aiAnalysis, setAIAnalysis } = useAppStore();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const autoGenerationStarted = useRef(false);
 
   const allCommits = useMemo(() => {
     if (!slidesData || !slidesData.topRepositories) return [];
@@ -23,9 +27,15 @@ export function RepositoriesSlide() {
     if (allCommits.length === 0 || slidesData.topRepositories.length === 0) return;
 
     setIsGenerating(true);
+    setAnalysisError(null);
     setAIAnalysis(null);
 
     let accumulatedContent = '';
+    const finishWithFallback = (message: string) => {
+      setAnalysisError(message);
+      setAIAnalysis(FALLBACK_ANALYSIS);
+      setIsGenerating(false);
+    };
 
     try {
       await generateAIAnalysisStream(
@@ -37,20 +47,29 @@ export function RepositoriesSlide() {
           setAIAnalysis(accumulatedContent);
         },
         () => {
+          if (!accumulatedContent.trim()) {
+            finishWithFallback('AI 未返回内容');
+            return;
+          }
           setIsGenerating(false);
         },
-        () => {
-          setIsGenerating(false);
+        (error) => {
+          console.error('Stream failed:', error);
+          finishWithFallback(error.message || 'AI 服务暂时不可用');
         }
       );
-    } catch {
-      setIsGenerating(false);
+    } catch (error) {
+      console.error('生成 AI 深度分析时出错:', error);
+      finishWithFallback(error instanceof Error ? error.message : 'AI 服务暂时不可用');
     }
   }, [slidesData, allCommits, aiStyle, isGenerating, setAIAnalysis]);
 
   useEffect(() => {
-    if (aiAnalysis === null && !isGenerating && slidesData?.topRepositories && allCommits.length > 0) {
-      generateAnalysis();
+    // Do not auto-retry in a loop after a failed request. Manual retry remains
+    // available through the button below.
+    if (!autoGenerationStarted.current && aiAnalysis === null && !isGenerating && slidesData?.topRepositories && allCommits.length > 0) {
+      autoGenerationStarted.current = true;
+      void generateAnalysis();
     }
   }, [aiAnalysis, isGenerating, slidesData, allCommits, generateAnalysis]);
 
@@ -109,7 +128,7 @@ export function RepositoriesSlide() {
               </div>
             </div>
 
-            {(aiAnalysis || isGenerating) && (
+            {(aiAnalysis || isGenerating || analysisError) && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -128,23 +147,30 @@ export function RepositoriesSlide() {
                       </div>
                     )}
                   </div>
-                  {!isGenerating && aiAnalysis && (
+                  {!isGenerating && (aiAnalysis || analysisError) && (
                     <button
                       onClick={generateAnalysis}
                       className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#10b981] hover:text-[#34d399] border border-[#10b981]/30 hover:border-[#10b981]/50 rounded-lg transition-all hover:bg-[#10b981]/10"
                     >
                       <RefreshCw className="w-4 h-4" />
-                      <span>重新生成</span>
+                      <span>{analysisError ? '重试' : '重新生成'}</span>
                     </button>
                   )}
                 </div>
                 {aiAnalysis ? (
-                  <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
-                    {aiAnalysis}
-                    {isGenerating && (
-                      <span className="inline-block w-2 h-4 bg-[#10b981] ml-1 animate-pulse" />
+                  <div>
+                    <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
+                      {aiAnalysis}
+                      {isGenerating && (
+                        <span className="inline-block w-2 h-4 bg-[#10b981] ml-1 animate-pulse" />
+                      )}
+                    </p>
+                    {analysisError && (
+                      <p className="text-xs text-amber-400/80 mt-3">
+                        AI 深度分析暂时不可用（{analysisError}），已显示内置分析。可以点击“重试”重新生成。
+                      </p>
                     )}
-                  </p>
+                  </div>
                 ) : (
                   <p className="text-gray-400 text-sm">正在分析你的代码和提交记录...</p>
                 )}
@@ -252,4 +278,3 @@ export function RepositoriesSlide() {
     </div>
   );
 }
-

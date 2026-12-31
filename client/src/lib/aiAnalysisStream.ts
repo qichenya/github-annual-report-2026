@@ -36,7 +36,14 @@ export async function generateAIAnalysisStream(
     );
 
     if (!response.ok) {
-      throw new Error('Stream request failed');
+      let message = `AI 服务请求失败 (${response.status})`;
+      try {
+        const data = await response.json();
+        if (data?.error) message = data.error;
+      } catch {
+        // Keep the HTTP status fallback when the error body is not JSON.
+      }
+      throw new Error(message);
     }
 
     const reader = response.body?.getReader();
