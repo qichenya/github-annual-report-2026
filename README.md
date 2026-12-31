@@ -58,6 +58,7 @@ bun run deploy:worker
 说明：
 
 - `bun run deploy:worker` 会先构建 `client/dist`，再由 Wrangler 部署 Worker 与静态资源。
+- `wrangler.jsonc` 的 `build.command` 会在 Wrangler 部署前自动运行 `bun run build:client`，因此使用 Cloudflare Workers Builds 的默认部署命令 `npx wrangler deploy` 或手动执行 `npx wrangler deploy` 时也会自动生成前端产物。
 - 静态文件由 Workers Assets 提供；只有 `/api/*` 和 `/auth/*` 会进入 Worker，相关配置见 `wrangler.jsonc`。
 - OAuth 回调地址默认根据请求的 origin 自动生成。使用自定义域名或特殊代理时，可以在 `wrangler.jsonc` 的 `vars` 中设置 `OAUTH_REDIRECT_URI`。
 - `OAUTH_CLIENT_ID`、`OAUTH_CLIENT_SECRET` 和 `AI_API_KEY` 应通过 `wrangler secret put` 或 Cloudflare 控制台配置，不要写入仓库。
