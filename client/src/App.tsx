@@ -68,7 +68,7 @@ export function App() {
   if (isLoading) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/qichenya/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <LoadingScreen message={loadingMessage} />
@@ -79,7 +79,7 @@ export function App() {
   if (showIntro && slidesData) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/qichenya/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <AnimatePresence mode="wait">
@@ -92,7 +92,7 @@ export function App() {
   if (!token || !userData || !slidesData) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/qichenya/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <div className="flex items-center justify-center min-h-screen bg-black">
@@ -122,7 +122,7 @@ export function App() {
   if (!aiStyle) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/qichenya/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <StyleSelectionSlide />
@@ -132,7 +132,7 @@ export function App() {
 
   return (
     <>
-      <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
+      <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/qichenya/github-annual-report-2026'}>
         <Github className="w-6 h-6 text-white" />
       </div>
       <SlideDeck />
