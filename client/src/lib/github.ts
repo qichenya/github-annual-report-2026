@@ -75,6 +75,12 @@ export async function fetchUserData(token: string): Promise<UserData> {
   });
 
   const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.error || data?.errors?.[0]?.message || `GitHub API 请求失败 (${response.status})`);
+  }
+  if (!data?.data?.viewer) {
+    throw new Error(data?.errors?.[0]?.message || '未能获取 GitHub 用户信息');
+  }
   return data.data.viewer;
 }
 
@@ -173,7 +179,13 @@ export async function fetchGitHubStats(token: string, username: string): Promise
   });
 
   const data = await response.json();
-  const userData = data.data.user;
+  if (!response.ok) {
+    throw new Error(data?.error || `GitHub API 请求失败 (${response.status})`);
+  }
+  const userData = data?.data?.user;
+  if (!userData) {
+    throw new Error(data?.errors?.[0]?.message || '未能获取 GitHub 统计信息');
+  }
   const userId = userData.id;
 
   const contributions = userData.contributionsCollection;

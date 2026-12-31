@@ -2,6 +2,10 @@ import type { AppConfig } from '../utils/env';
 import { logger } from '../utils/logger';
 import type { GitHubOAuthTokenResponse } from '../types';
 
+// GitHub requires a User-Agent on API requests. Cloudflare Workers does not add
+// one automatically, unlike Bun and Node, so set it explicitly for every call.
+const GITHUB_USER_AGENT = 'github-annual-report-2026/1.0';
+
 export class GitHubApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message);
@@ -21,6 +25,7 @@ export class GitHubService {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
+          'User-Agent': GITHUB_USER_AGENT,
         },
         body: JSON.stringify({
           client_id: config.OAUTH_CLIENT_ID,
@@ -56,17 +61,28 @@ export class GitHubService {
       const response = await fetch(config.OAUTH_API_URL, {
         method: 'POST',
         headers: {
+          Accept: 'application/json',
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
+          'User-Agent': GITHUB_USER_AGENT,
         },
         body: JSON.stringify({ query, variables }),
       });
 
-      const data = await response.json() as {
+      const responseText = await response.text();
+      let data: {
         data?: unknown;
         errors?: Array<{ message?: string }>;
         message?: string;
       };
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new GitHubApiError(
+          responseText.trim().slice(0, 300) || `GitHub API returned ${response.status}`,
+          response.status
+        );
+      }
 
       if (!response.ok) {
         throw new GitHubApiError(

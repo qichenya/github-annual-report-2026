@@ -48,7 +48,8 @@ export function App() {
         setShowIntro(true);
       } catch (error) {
         console.error('Failed to load data:', error);
-        alert('加载数据失败，请重试');
+        const message = error instanceof Error ? error.message : '请重试';
+        alert(`加载数据失败：${message}`);
         setToken('');
         setLoading(false);
       }
