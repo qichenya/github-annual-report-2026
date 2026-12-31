@@ -5,9 +5,18 @@ import { GitHubApiError, GitHubService } from './services/github';
 import type { AICommentRequest, AICommentResponse, ErrorResponse, GitHubGraphQLRequest } from './types';
 import type { AppConfig } from './utils/env';
 import { logger } from './utils/logger';
+import { ensureHttps } from './utils/url';
 
 function getOAuthRedirectUri(requestUrl: string, config: AppConfig): string {
-  return config.OAUTH_REDIRECT_URI || `${new URL(requestUrl).origin}/auth/callback`;
+  if (config.OAUTH_REDIRECT_URI) {
+    return ensureHttps(new URL(config.OAUTH_REDIRECT_URI)).toString();
+  }
+  return `${getPublicOrigin(requestUrl, config)}/auth/callback`;
+}
+
+function getPublicOrigin(requestUrl: string, config: AppConfig): string {
+  const configuredOrigin = config.CORS_ORIGIN || new URL(requestUrl).origin;
+  return ensureHttps(new URL(configuredOrigin)).origin;
 }
 
 function sseResponse(stream: AsyncIterable<string>): Response {
@@ -89,7 +98,7 @@ export function createApp(config: AppConfig): Hono {
         getOAuthRedirectUri(c.req.url, config)
       );
 
-      const appOrigin = config.CORS_ORIGIN || new URL(c.req.url).origin;
+      const appOrigin = getPublicOrigin(c.req.url, config);
       const redirectUrl = new URL('/', appOrigin);
       redirectUrl.searchParams.set('token', accessToken);
 

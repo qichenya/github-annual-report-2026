@@ -1,5 +1,6 @@
 import { createApp } from './app';
 import { loadConfig } from './utils/env';
+import { isLocalHostname } from './utils/url';
 
 interface AssetsBinding {
   fetch(request: Request): Promise<Response>;
@@ -21,13 +22,18 @@ function isBackendRoute(pathname: string): boolean {
 /**
  * Cloudflare Worker entry point.
  *
- * In production, static requests are served from the Workers Assets binding
- * and only /api/* and /auth/* are routed through this handler. The assets
- * fallback below also makes local previews behave consistently.
+ * All requests pass through the Worker so non-local HTTP traffic can be
+ * redirected to HTTPS before static assets are served. API/OAuth requests
+ * are handled by Hono; everything else is delegated to Workers Assets.
  */
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.protocol === 'http:' && !isLocalHostname(url.hostname)) {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 308);
+    }
 
     if (isBackendRoute(url.pathname)) {
       return createApp(loadConfig(env)).fetch(request);
