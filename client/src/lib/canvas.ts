@@ -7,7 +7,7 @@ export async function generateReportImage(
   userData: UserData,
   slidesData: SlidesData
 ): Promise<Blob> {
-  const url = import.meta.env.VITE_DEPLOYMENT_URL || "https://git2025.hust.online";
+  const url = import.meta.env.VITE_DEPLOYMENT_URL || window.location.origin;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
 
@@ -60,7 +60,7 @@ export async function generateReportImage(
   ctx.font = `bold 60px ${FONT_FAMILY}`;
   ctx.shadowColor = 'rgba(16, 185, 129, 0.3)';
   ctx.shadowBlur = 20;
-  ctx.fillText('GitHub 2025', centerX, 330);
+  ctx.fillText('GitHub 2026', centerX, 330);
   ctx.shadowBlur = 0;
 
   ctx.fillStyle = '#9ca3af';
@@ -228,7 +228,7 @@ export async function generateReportImage(
 
   ctx.font = `bold 30px ${FONT_FAMILY}`;
   ctx.fillStyle = "#B191E4"; 
-  ctx.fillText("Check Your 2025 Analysis", textRightX, textBaseY);
+  ctx.fillText("Check Your 2026 Analysis", textRightX, textBaseY);
 
   ctx.font = `22px ${FONT_FAMILY}`;
   ctx.fillStyle = "#61afef"; 

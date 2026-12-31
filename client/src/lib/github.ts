@@ -1,7 +1,7 @@
 import type { UserData, SlidesData, LanguageData, QuarterStats } from '../store/useAppStore';
-import { getDaysElapsedIn2025, getQuarter } from './timeUtils';
+import { getDaysElapsedIn2026, getQuarter } from './timeUtils';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 interface GitHubRepo {
   name: string;
@@ -79,7 +79,7 @@ export async function fetchUserData(token: string): Promise<UserData> {
 }
 
 export async function fetchGitHubStats(token: string, username: string): Promise<SlidesData> {
-  const year = 2025;
+  const year = 2026;
   const from = `${year}-01-01T00:00:00Z`;
   const to = `${year}-12-31T23:59:59Z`;
   const fromTimestamp = `${year}-01-01T00:00:00Z`;
@@ -243,7 +243,7 @@ export async function fetchGitHubStats(token: string, username: string): Promise
     busiestDay.count
   );
 
-  const daysElapsed = getDaysElapsedIn2025();
+  const daysElapsed = getDaysElapsedIn2026();
   const activeDays = contributionDays.filter((d) => d.count > 0).length;
   const activityRate = daysElapsed > 0 ? (activeDays / daysElapsed) * 100 : 0;
 
@@ -268,8 +268,8 @@ export async function fetchGitHubStats(token: string, username: string): Promise
     } 
   }) => {
     const repoName = item.repository.name;
-    const commits2025 = item.contributions?.totalCount || 0;
-    repoContributionsMap.set(repoName, commits2025);
+    const commits2026 = item.contributions?.totalCount || 0;
+    repoContributionsMap.set(repoName, commits2026);
   });
 
   repos.forEach((repo) => {
@@ -296,13 +296,13 @@ export async function fetchGitHubStats(token: string, username: string): Promise
       language: repo.primaryLanguage?.name || 'Unknown',
       updatedAt: repo.updatedAt,
       url: repo.url,
-      commits2025: repoContributionsMap.get(repo.name) || 0,
+      commits2026: repoContributionsMap.get(repo.name) || 0,
       recentCommits: repoCommitsMap.get(repo.name) || [],
     }))
-    .filter(repo => repo.commits2025 > 0)
+    .filter(repo => repo.commits2026 > 0)
     .sort((a, b) => {
-      if (b.commits2025 !== a.commits2025) {
-        return b.commits2025 - a.commits2025;
+      if (b.commits2026 !== a.commits2026) {
+        return b.commits2026 - a.commits2026;
       }
       return b.stargazerCount - a.stargazerCount;
     })
@@ -380,7 +380,7 @@ function calculatePersona(
   if (activeDays.length === 0) return 'default';
 
   const avgPerDay = activeDays.reduce((sum, d) => sum + d.count, 0) / activeDays.length;
-  const daysElapsed = getDaysElapsedIn2025();
+  const daysElapsed = getDaysElapsedIn2026();
   const consistency = daysElapsed > 0 ? activeDays.length / daysElapsed : 0;
 
   // 计算月份集中度（贡献最多的3个月占比）
@@ -433,4 +433,3 @@ function calculatePersona(
   // 12. 早起鸟工程师 - 默认类型
   return 'early-bird';
 }
-

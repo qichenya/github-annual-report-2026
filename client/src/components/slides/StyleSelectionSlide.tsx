@@ -4,7 +4,7 @@ import { Sparkles, Zap, Heart } from 'lucide-react';
 import type { AICommentStyle } from '../../store/useAppStore';
 
 export function StyleSelectionSlide() {
-  const { setAIStyle, userData } = useAppStore();
+  const { setAIStyle } = useAppStore();
 
   const styleOptions: Array<{
     style: AICommentStyle;
@@ -64,7 +64,7 @@ export function StyleSelectionSlide() {
             选择你的 <span className="neon-green neon-glow">AI 评论风格</span>
           </h2>
           <p className="text-gray-400 text-lg">
-            选择一种风格，让 AI 为你生成专属的 2025 年度总结
+            选择一种风格，让 AI 为你生成专属的 2026 年度总结
           </p>
         </motion.div>
 
@@ -99,4 +99,3 @@ export function StyleSelectionSlide() {
     </div>
   );
 }
-

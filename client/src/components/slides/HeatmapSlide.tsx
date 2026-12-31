@@ -29,7 +29,7 @@ export function HeatmapSlide() {
           animate={{ opacity: 1, y: 0 }}
           className="text-2xl md:text-4xl font-bold text-center mb-8 md:mb-12"
         >
-          你的 <span className="neon-green neon-glow">2025</span> 活跃热力图
+          你的 <span className="neon-green neon-glow">2026</span> 活跃热力图
         </motion.h2>
 
         {/* Mobile Layout - Vertical Calendar */}
@@ -61,7 +61,7 @@ export function HeatmapSlide() {
               fontSize={14}
               showWeekdayLabels
               labels={{
-                totalCount: '{{count}} 次贡献在 2025',
+                totalCount: '{{count}} 次贡献在 2026',
               }}
             />
           </motion.div>
@@ -74,7 +74,7 @@ export function HeatmapSlide() {
           className="text-center text-gray-400 mt-6 md:mt-8 space-y-2"
         >
           <p className="text-sm md:text-base">
-            你在 2025 年共有{' '}
+            你在 2026 年共有{' '}
             <span className="text-[#10b981] font-bold text-lg font-mono">
               {slidesData.contributionCalendar.filter((d) => d.count > 0).length}
             </span>{' '}

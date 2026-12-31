@@ -10,7 +10,7 @@ export function LoadingScreen({ message }: LoadingScreenProps) {
   const messages = useMemo(() => [
     '正在连接 GitHub...',
     '正在获取用户信息',
-    '正在分析 2025 年数据',
+    '正在分析 2026 年数据',
     '正在计算统计数据',
     '正在生成报告'
   ], []);

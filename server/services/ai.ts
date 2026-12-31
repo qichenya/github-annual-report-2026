@@ -1,29 +1,23 @@
 import OpenAI from 'openai';
-import { env } from '../utils/env';
+import type { AppConfig } from '../utils/env';
 import { logger } from '../utils/logger';
 import { presets } from '../utils/presets';
 import type { AICommentRequest } from '../types';
 
 export class AIService {
-  private static openai: OpenAI | null = null;
-
-  private static getClient(): OpenAI | null {
-    if (!env.AI_API_KEY) {
+  private static getClient(config: AppConfig): OpenAI | null {
+    if (!config.AI_API_KEY) {
       return null;
     }
 
-    if (!this.openai) {
-      this.openai = new OpenAI({
-        apiKey: env.AI_API_KEY,
-        baseURL: env.AI_API_URL,
-      });
-    }
-
-    return this.openai;
+    return new OpenAI({
+      apiKey: config.AI_API_KEY,
+      baseURL: config.AI_API_URL,
+    });
   }
 
-  static async generateComment(request: AICommentRequest): Promise<string> {
-    const client = this.getClient();
+  static async generateComment(request: AICommentRequest, config: AppConfig): Promise<string> {
+    const client = this.getClient(config);
 
     if (!client) {
       logger.warn('AI_API_KEY not configured, using fallback comments');
@@ -68,7 +62,7 @@ export class AIService {
       .slice(-6)
       .join('、') || '';
 
-    const currentDayOfYear = Math.floor((Date.now() - new Date('2025-01-01T00:00:00Z').getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    const currentDayOfYear = Math.floor((Date.now() - new Date('2026-01-01T00:00:00Z').getTime()) / (1000 * 60 * 60 * 24)) + 1;
     const activityRate = stats?.activeDays && stats.activeDays > 0
       ? ((stats.activeDays / currentDayOfYear) * 100).toFixed(1)
       : '0';
@@ -85,12 +79,12 @@ export class AIService {
 - 趋势：${commitActivityText}
 `;
 
-    const prompt = `${preset?.styleGuide || '生成一段年度总结'}GitHub 2025年数据：${dataContext}`;
+    const prompt = `${preset?.styleGuide || '生成一段年度总结'}GitHub 2026年数据：${dataContext}`;
 
     logger.info('AI prompt:', prompt);
   try {
       const completion = await client.chat.completions.create({
-        model: env.AI_MODEL,
+        model: config.AI_MODEL,
         messages: [
           {
             role: 'system',
@@ -121,8 +115,13 @@ export class AIService {
     }
   }
 
-  static async *generateCommentStream(persona: string, style?: string, stats?: any): AsyncGenerator<string> {
-    const client = this.getClient();
+  static async *generateCommentStream(
+    persona: string,
+    style: string | undefined,
+    stats: any,
+    config: AppConfig
+  ): AsyncGenerator<string> {
+    const client = this.getClient(config);
 
     if (!client) {
       const fallback = this.getFallbackComment(persona, style);
@@ -145,7 +144,7 @@ export class AIService {
       const presetKey = styleMapping[style as string] || 'praise';
       const preset = presets[presetKey];
 
-      let streamPrompt: string = `${preset?.styleGuide || '生成一段年度总结'}\n\n请生成一段GitHub 2025年度评论（100-150字）。`;
+      let streamPrompt: string = `${preset?.styleGuide || '生成一段年度总结'}\n\n请生成一段GitHub 2026年度评论（100-150字）。`;
 
       if (stats) {
         const personaDescriptions: Record<string, string> = {
@@ -175,7 +174,7 @@ export class AIService {
           .slice(-6)
           .join('、') || '';
 
-        const currentDayOfYear = Math.floor((Date.now() - new Date('2025-01-01T00:00:00Z').getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        const currentDayOfYear = Math.floor((Date.now() - new Date('2026-01-01T00:00:00Z').getTime()) / (1000 * 60 * 60 * 24)) + 1;
         const activityRate = stats?.activeDays && stats.activeDays > 0
           ? ((stats.activeDays / currentDayOfYear) * 100).toFixed(1)
           : '0';
@@ -194,14 +193,14 @@ export class AIService {
 
         streamPrompt = `${preset?.styleGuide || '生成一段年度总结'}
 
-GitHub 2025年数据：
+GitHub 2026年数据：
 ${dataContext}`;
       }
 
       logger.info('AI stream prompt:', streamPrompt);
 
       const stream = await client.chat.completions.create({
-        model: env.AI_MODEL,
+        model: config.AI_MODEL,
         messages: [
           {
             role: 'system',
@@ -234,10 +233,11 @@ ${dataContext}`;
 
   static async *generateAnalysisStream(
     commits: Array<{ message: string; date: string }>,
-    repositories: Array<{ name: string; description: string; language: string; commits2025: number; stargazerCount: number; recentCommits: Array<{ message: string }> }>,
-    style?: string
+    repositories: Array<{ name: string; description: string; language: string; commits2026: number; stargazerCount: number; recentCommits: Array<{ message: string }> }>,
+    style: string | undefined,
+    config: AppConfig
   ): AsyncGenerator<string> {
-    const client = this.getClient();
+    const client = this.getClient(config);
 
     if (!client) {
       const fallback = '你的代码风格简洁明了，项目维护良好。';
@@ -265,12 +265,12 @@ ${dataContext}`;
         name: r.name,
         description: r.description || '无描述',
         language: r.language,
-        commits: r.commits2025,
+        commits: r.commits2026,
         stars: r.stargazerCount,
         sampleCommits: r.recentCommits.slice(0, 3).map(c => c.message),
       }));
 
-      const analysisPrompt = `分析以下 GitHub 2025 年的 Commit 和仓库数据，生成一段有趣的分析（150-200字）：
+      const analysisPrompt = `分析以下 GitHub 2026 年的 Commit 和仓库数据，生成一段有趣的分析（150-200字）：
 
 Commit 风格：
 - 平均长度：${Math.round(commitStyle)}字符
@@ -281,7 +281,7 @@ Commit 风格：
 ${repoDetails.map((r, idx) => `
 ${idx + 1}. ${r.name} (${r.language})
    - 描述：${r.description}
-   - 2025年提交：${r.commits}次
+   - 2026年提交：${r.commits}次
    - 星标：${r.stars}个
    - 示例提交：
      ${r.sampleCommits.map(c => `* "${c.substring(0, 40)}${c.length > 40 ? '...' : ''}"`).join('\n     ') || '暂无'}
@@ -300,7 +300,7 @@ ${idx + 1}. ${r.name} (${r.language})
       const preset = presets[presetKey];
 
       const stream = await client.chat.completions.create({
-        model: env.AI_MODEL,
+        model: config.AI_MODEL,
         messages: [
           {
             role: 'system',
@@ -345,4 +345,3 @@ ${idx + 1}. ${r.name} (${r.language})
     return (fallbackComments[style] ?? fallbackComments.praise) as string;
   }
 }
-

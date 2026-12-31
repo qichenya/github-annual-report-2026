@@ -23,7 +23,7 @@ export function QuarterAnalysisSlide() {
           animate={{ opacity: 1, y: 0 }}
           className="text-2xl md:text-4xl font-bold text-center mb-8 md:mb-12"
         >
-          你的 <span className="neon-green neon-glow">2025</span> 季度分析
+          你的 <span className="neon-green neon-glow">2026</span> 季度分析
         </motion.h2>
 
         <motion.div
@@ -66,7 +66,7 @@ export function QuarterAnalysisSlide() {
             >
               <div className="text-center mb-4">
                 <div className="text-3xl font-bold text-[#10b981] mb-2">{quarter.name}</div>
-                <div className="text-xs text-gray-500">2025</div>
+                <div className="text-xs text-gray-500">2026</div>
               </div>
               <div className="flex items-center justify-center">
                 <div className="flex items-center gap-2 text-gray-400">

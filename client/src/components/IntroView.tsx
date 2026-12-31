@@ -8,7 +8,7 @@ interface IntroViewProps {
 export function IntroView({ onComplete }: IntroViewProps) {
   const [displayText, setDisplayText] = useState('');
   const [showCursor, setShowCursor] = useState(true);
-  const fullText = '> 正在分析你的 GitHub 2025...\n> 加载提交记录...\n> 计算代码统计...\n> 生成年度报告...\n> 完成!';
+  const fullText = '> 正在分析你的 GitHub 2026...\n> 加载提交记录...\n> 计算代码统计...\n> 生成年度报告...\n> 完成!';
 
   useEffect(() => {
     let index = 0;

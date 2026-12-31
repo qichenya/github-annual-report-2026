@@ -21,7 +21,7 @@ export interface RepositoryInfo {
   language: string;
   updatedAt: string;
   url: string;
-  commits2025: number;
+  commits2026: number;
   recentCommits: Array<{ message: string; date: string }>;
 }
 

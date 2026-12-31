@@ -1,18 +1,13 @@
 FROM oven/bun:latest
 
+WORKDIR /app
 COPY package.json ./
-COPY bun.lock ./
-COPY .env ./
-COPY index.ts ./
-COPY tsconfig.json ./
-COPY middleware ./middleware
-COPY routes ./routes
+COPY index.ts app.ts tsconfig.json ./
 COPY services ./services
 COPY types ./types
 COPY utils ./utils
-COPY public ./public
 
 RUN bun install
 
 EXPOSE 3000/tcp
-ENTRYPOINT [ "bun", "run", "index.ts" ]
+ENTRYPOINT ["bun", "run", "index.ts"]

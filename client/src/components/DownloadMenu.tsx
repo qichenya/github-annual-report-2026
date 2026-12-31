@@ -19,7 +19,7 @@ export function DownloadMenu({ variant = 'outline', size = 'lg' }: DownloadMenuP
     setIsDownloading(true);
     try {
       const blob = await generateReportImage(userData, slidesData);
-      const filename = `github-2025-${userData.login}-summary.png`;
+      const filename = `github-2026-${userData.login}-summary.png`;
       downloadBlob(blob, filename);
     } catch (error) {
       console.error('Failed to generate image:', error);

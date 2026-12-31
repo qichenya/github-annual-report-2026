@@ -1,31 +1,31 @@
-const YEAR_2025_START = new Date('2025-01-01T00:00:00Z');
-const YEAR_2025_END = new Date('2025-12-31T23:59:59Z');
+const YEAR_2026_START = new Date('2026-01-01T00:00:00Z');
+const YEAR_2026_END = new Date('2026-12-31T23:59:59Z');
 
-export function getDaysElapsedIn2025(): number {
+export function getDaysElapsedIn2026(): number {
   const now = new Date();
-  if (now < YEAR_2025_START) return 0;
-  if (now > YEAR_2025_END) return 365;
+  if (now < YEAR_2026_START) return 0;
+  if (now > YEAR_2026_END) return 365;
   
-  const diff = now.getTime() - YEAR_2025_START.getTime();
+  const diff = now.getTime() - YEAR_2026_START.getTime();
   return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
 }
 
-export function getDaysRemainingIn2025(): number {
+export function getDaysRemainingIn2026(): number {
   const now = new Date();
-  if (now > YEAR_2025_END) return 0;
-  if (now < YEAR_2025_START) return 365;
+  if (now > YEAR_2026_END) return 0;
+  if (now < YEAR_2026_START) return 365;
   
-  const diff = YEAR_2025_END.getTime() - now.getTime();
+  const diff = YEAR_2026_END.getTime() - now.getTime();
   return Math.ceil(diff / (1000 * 60 * 60 * 24));
 }
 
 export function getCurrentYearProgress(): number {
-  const daysElapsed = getDaysElapsedIn2025();
+  const daysElapsed = getDaysElapsedIn2026();
   return Math.min((daysElapsed / 365) * 100, 100);
 }
 
-export function is2025Complete(): boolean {
-  return new Date() > YEAR_2025_END;
+export function is2026Complete(): boolean {
+  return new Date() > YEAR_2026_END;
 }
 
 export function getQuarter(date: string | Date): 1 | 2 | 3 | 4 {
@@ -44,21 +44,21 @@ export function getQuarterName(quarter: 1 | 2 | 3 | 4): string {
 
 export function getQuarterDateRange(quarter: 1 | 2 | 3 | 4): { start: string; end: string } {
   const ranges = {
-    1: { start: '2025-01-01', end: '2025-03-31' },
-    2: { start: '2025-04-01', end: '2025-06-30' },
-    3: { start: '2025-07-01', end: '2025-09-30' },
-    4: { start: '2025-10-01', end: '2025-12-31' },
+    1: { start: '2026-01-01', end: '2026-03-31' },
+    2: { start: '2026-04-01', end: '2026-06-30' },
+    3: { start: '2026-07-01', end: '2026-09-30' },
+    4: { start: '2026-10-01', end: '2026-12-31' },
   };
   return ranges[quarter];
 }
 
-export function get2025Milestones(): Array<{ date: string; name: string; emoji: string }> {
+export function get2026Milestones(): Array<{ date: string; name: string; emoji: string }> {
   return [
-    { date: '2025-01-01', name: '新年伊始', emoji: '🎉' },
-    { date: '2025-02-10', name: '春节', emoji: '🧧' },
-    { date: '2025-05-01', name: '劳动节', emoji: '👷' },
-    { date: '2025-10-01', name: '国庆节', emoji: '🇨🇳' },
-    { date: '2025-12-31', name: '年终', emoji: '🎊' },
+    { date: '2026-01-01', name: '新年伊始', emoji: '🎉' },
+    { date: '2026-02-10', name: '春节', emoji: '🧧' },
+    { date: '2026-05-01', name: '劳动节', emoji: '👷' },
+    { date: '2026-10-01', name: '国庆节', emoji: '🇨🇳' },
+    { date: '2026-12-31', name: '年终', emoji: '🎊' },
   ];
 }
 
@@ -72,16 +72,16 @@ export function getMonthName(month: number): string {
 
 export function getProgressText(): string {
   const progress = getCurrentYearProgress();
-  const daysRemaining = getDaysRemainingIn2025();
+  const daysRemaining = getDaysRemainingIn2026();
   
-  if (is2025Complete()) {
-    return '2025年已完美收官';
+  if (is2026Complete()) {
+    return '2026年已完美收官';
   }
   
   if (daysRemaining > 0) {
-    return `距离2025年结束还有 ${daysRemaining} 天`;
+    return `距离2026年结束还有 ${daysRemaining} 天`;
   }
   
-  return `2025年进度：${progress.toFixed(1)}%`;
+  return `2026年进度：${progress.toFixed(1)}%`;
 }
 

@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export interface CommitData {
   message: string;
@@ -9,7 +9,7 @@ export interface RepositoryData {
   name: string;
   description: string;
   language: string;
-  commits2025: number;
+  commits2026: number;
   stargazerCount: number;
   recentCommits: Array<{ message: string }>;
 }
@@ -81,4 +81,3 @@ export async function generateAIAnalysisStream(
     }
   }
 }
-

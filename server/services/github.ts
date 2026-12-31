@@ -1,58 +1,89 @@
-import axios from 'axios';
-import { env } from '../utils/env';
+import type { AppConfig } from '../utils/env';
 import { logger } from '../utils/logger';
 import type { GitHubOAuthTokenResponse } from '../types';
 
-export class GitHubService {
-  static async exchangeCodeForToken(code: string): Promise<string> {
-    try {
-      const response = await axios.post<GitHubOAuthTokenResponse>(
-        env.OAUTH_TOKEN_URL,
-        {
-          client_id: env.OAUTH_CLIENT_ID,
-          client_secret: env.OAUTH_CLIENT_SECRET,
-          code,
-          redirect_uri: env.OAUTH_REDIRECT_URI,
-        },
-        {
-          headers: { Accept: 'application/json' },
-        }
-      );
+export class GitHubApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = 'GitHubApiError';
+  }
+}
 
-      if (!response.data.access_token) {
-        throw new Error('No access token in response');
+export class GitHubService {
+  static async exchangeCodeForToken(
+    code: string,
+    config: AppConfig,
+    redirectUri: string
+  ): Promise<string> {
+    try {
+      const response = await fetch(config.OAUTH_TOKEN_URL, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          client_id: config.OAUTH_CLIENT_ID,
+          client_secret: config.OAUTH_CLIENT_SECRET,
+          code,
+          redirect_uri: redirectUri,
+        }),
+      });
+
+      const data = await response.json() as GitHubOAuthTokenResponse & {
+        error?: string;
+        error_description?: string;
+      };
+
+      if (!response.ok || data.error || !data.access_token) {
+        throw new Error(data.error_description || data.error || `GitHub token exchange returned ${response.status}`);
       }
 
-      return response.data.access_token;
-    } catch (error: any) {
-      logger.error('Failed to exchange code for token:', error.response?.data || error.message);
+      return data.access_token;
+    } catch (error) {
+      logger.error('Failed to exchange code for token:', error);
       throw new Error('Failed to authenticate with GitHub');
     }
   }
 
-  static async queryGraphQL(query: string, variables: any, token: string): Promise<any> {
+  static async queryGraphQL(
+    query: string,
+    variables: unknown,
+    token: string,
+    config: AppConfig
+  ): Promise<any> {
     try {
-      const response = await axios.post(
-        env.OAUTH_API_URL,
-        { query, variables },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      const response = await fetch(config.OAUTH_API_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ query, variables }),
+      });
 
-      if (response.data.errors) {
-        logger.error('GitHub GraphQL errors:', response.data.errors);
-        throw new Error(response.data.errors[0]?.message || 'GraphQL query failed');
+      const data = await response.json() as {
+        data?: unknown;
+        errors?: Array<{ message?: string }>;
+        message?: string;
+      };
+
+      if (!response.ok) {
+        throw new GitHubApiError(
+          data.message || data.errors?.[0]?.message || `GitHub API returned ${response.status}`,
+          response.status
+        );
       }
 
-      return response.data;
-    } catch (error: any) {
-      logger.error('GitHub GraphQL request failed:', error.response?.data || error.message);
+      if (data.errors?.length) {
+        logger.error('GitHub GraphQL errors:', data.errors);
+        throw new GitHubApiError(data.errors[0]?.message || 'GraphQL query failed', 502);
+      }
+
+      return data;
+    } catch (error) {
+      logger.error('GitHub GraphQL request failed:', error instanceof Error ? error.message : error);
       throw error;
     }
   }
 }
-

@@ -5,7 +5,7 @@ import { Download, Loader2, RefreshCw } from 'lucide-react';
 import { generateReportImage, downloadBlob } from '../../lib/canvas';
 import { generateAICommentStream } from '../../lib/aiCommentStream';
 import { useState, useEffect } from 'react';
-import { is2025Complete, getProgressText } from '../../lib/timeUtils';
+import { is2026Complete, getProgressText } from '../../lib/timeUtils';
 
 export function FinalSlide() {
   const { slidesData, userData, updateAIComment, aiStyle, aiComment, setAIComment } = useAppStore();
@@ -62,7 +62,7 @@ export function FinalSlide() {
     setIsDownloading(true);
     try {
       const blob = await generateReportImage(userData, slidesData);
-      const filename = `github-2025-${userData.login}-${aiStyle}.png`;
+      const filename = `github-2026-${userData.login}-${aiStyle}.png`;
       downloadBlob(blob, filename);
     } catch (error) {
       console.error('Failed to generate image:', error);
@@ -83,17 +83,17 @@ export function FinalSlide() {
         >
           <div className="text-8xl mb-6">🎉</div>
           <h2 className="text-5xl font-bold mb-4">
-            {is2025Complete() ? (
+            {is2026Complete() ? (
               <>
-                <span className="neon-green neon-glow">2025</span> 完美收官
+                <span className="neon-green neon-glow">2026</span> 完美收官
               </>
             ) : (
               <>
-                <span className="neon-green neon-glow">2025</span> 进行中
+                <span className="neon-green neon-glow">2026</span> 进行中
               </>
             )}
           </h2>
-          {!is2025Complete() && (
+          {!is2026Complete() && (
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -182,7 +182,7 @@ export function FinalSlide() {
           transition={{ delay: 0.7 }}
           className="text-gray-500 mt-12"
         >
-          {is2025Complete() ? '继续保持热情，2026 见！' : '继续加油，完成你的2025年目标！'}
+          {is2026Complete() ? '继续保持热情，2026 见！' : '继续加油，完成你的2026年目标！'}
         </motion.p>
       </div>
     </div>

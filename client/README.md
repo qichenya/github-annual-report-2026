@@ -1,4 +1,4 @@
-# GitHub Annual Report 2025 - Frontend
+# GitHub Annual Report 2026 - Frontend
 
 React frontend with Vite, Tailwind CSS, and Framer Motion.
 
@@ -9,12 +9,12 @@ React frontend with Vite, Tailwind CSS, and Framer Motion.
 bun install
 ```
 
-2. Run the development server:
+2. In another terminal, start the backend from the repository root (`bun run dev:server`), then run:
 ```bash
 bun run dev
 ```
 
-Frontend will start at http://localhost:5173
+Frontend will start at http://localhost:5173. Requests to `/api` and `/auth` are proxied to http://localhost:3000, so the same-origin defaults also work in a Cloudflare Worker deployment.
 
 ## Features
 

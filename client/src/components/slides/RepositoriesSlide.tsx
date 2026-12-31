@@ -64,7 +64,7 @@ export function RepositoriesSlide() {
           animate={{ opacity: 1, y: 0 }}
           className="text-4xl font-bold text-center mb-8"
         >
-          你的 <span className="neon-green neon-glow">2025</span> 热门项目
+          你的 <span className="neon-green neon-glow">2026</span> 热门项目
         </motion.h2>
 
         {commitAnalysis.totalCount > 0 && (
@@ -160,7 +160,7 @@ export function RepositoriesSlide() {
               animate={{ opacity: 1 }}
               className="text-center py-12 text-gray-500"
             >
-              <p>2025年还没有项目贡献记录</p>
+              <p>2026年还没有项目贡献记录</p>
             </motion.div>
           ) : (
             slidesData.topRepositories.map((repo, idx) => (
@@ -228,7 +228,7 @@ export function RepositoriesSlide() {
                   <div className="flex items-center gap-2 px-4 py-2 bg-[#10b981]/10 border border-[#10b981]/20 rounded-lg group-hover:bg-[#10b981]/20 group-hover:border-[#10b981]/40 transition-all">
                     <GitCommit className="w-4 h-4 text-[#10b981]" />
                     <span className="text-[#10b981] font-bold text-sm">
-                      {repo.commits2025}
+                      {repo.commits2026}
                     </span>
                     <span className="text-gray-500 text-xs ml-1">次提交</span>
                   </div>

@@ -1,5 +1,5 @@
 {
-  "name": "github-annual-report-2025",
+  "name": "github-annual-report-2026",
   "version": "1.0.0",
   "private": true,
   "workspaces": [
@@ -11,10 +11,14 @@
     "dev:server": "cd server && bun run index.ts",
     "dev:client": "cd client && bun run dev",
     "build:client": "cd client && bun run build",
+    "build:worker": "bun run build:client && wrangler deploy --dry-run",
+    "preview:worker": "bun run build:client && wrangler dev",
+    "login:worker": "wrangler login",
+    "deploy:worker": "bun run build:client && wrangler deploy",
     "install:all": "cd server && bun install && cd ../client && bun install"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
   }
 }
-

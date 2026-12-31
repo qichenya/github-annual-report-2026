@@ -6,6 +6,7 @@ bun.lock
 .env
 .env.local
 .env.production
+.dev.vars
 
 # Build output
 dist/
@@ -38,5 +39,9 @@ coverage/
 .cache/
 .temp/
 .tmp/
+.tools/
+.wrangler/
+.wrangler-config/
+.wrangler-logs/
 
 .env

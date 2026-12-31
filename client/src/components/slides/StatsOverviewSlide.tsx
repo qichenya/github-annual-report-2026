@@ -16,7 +16,7 @@ export function StatsOverviewSlide() {
           animate={{ opacity: 1, y: 0 }}
           className="text-4xl font-bold text-center mb-12"
         >
-          你的 <span className="neon-green neon-glow">2025</span> 代码足迹
+          你的 <span className="neon-green neon-glow">2026</span> 代码足迹
         </motion.h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">

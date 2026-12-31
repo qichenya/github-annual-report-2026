@@ -1,53 +1,29 @@
-import { Elysia } from 'elysia';
-import { cors } from '@elysiajs/cors';
-import { staticPlugin } from '@elysiajs/static';
-import { authRoutes } from './routes/auth';
-import { apiRoutes } from './routes/api';
-import { debugRoutes } from './routes/debug';
-import { errorHandler } from './middleware/errorHandler';
-import { requestLogger } from './middleware/requestLogger';
-import { env, validateEnv } from './utils/env';
+import { createApp } from './app';
+import { loadConfig, validateConfig } from './utils/env';
 import { logger } from './utils/logger';
 
+const config = loadConfig(process.env);
+
+// Keep the standalone Bun server convenient for local development.
+config.CORS_ORIGIN ||= 'http://localhost:5173';
+config.OAUTH_REDIRECT_URI ||= `http://localhost:${config.PORT}/auth/callback`;
+
 try {
-  validateEnv();
+  validateConfig(config);
   logger.info('Environment variables validated successfully');
-} catch (error: any) {
-  logger.error('Environment validation failed:', error.message);
+} catch (error) {
+  logger.error('Environment validation failed:', error instanceof Error ? error.message : error);
   process.exit(1);
 }
 
-const app = new Elysia()
-  .use(cors({
-    origin: env.CORS_ORIGIN,
-    credentials: true,
-    methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  }))
-  .use(requestLogger)
-  .use(errorHandler)
-  .use(authRoutes)
-  .use(apiRoutes)
-  .use(debugRoutes)
-  .use(staticPlugin({
-    assets: './public',
-    prefix: '/',
-  }))
-  .get('*', async ({ request }) => {
-    const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api') && !url.pathname.startsWith('/auth')) {
-      const file = Bun.file('./public/index.html');
-      return new Response(file, {
-        headers: { 'Content-Type': 'text/html' },
-      });
-    }
-  })
-  .listen(env.PORT);
+const app = createApp(config);
+const server = Bun.serve({
+  port: config.PORT,
+  fetch: (request) => app.fetch(request),
+});
 
-logger.info(`🚀 Server running at ${app.server?.hostname}:${app.server?.port}`);
-logger.info(`📡 CORS enabled for: ${env.CORS_ORIGIN}`);
-logger.info(`🔐 GitHub OAuth configured: ${env.OAUTH_CLIENT_ID ? '✓' : '✗'}`);
-logger.info(`🤖 AI Service configured: ${env.AI_API_KEY ? '✓' : '✗ (using fallback)'}`);
-logger.info(`🌍 Environment: ${env.NODE_ENV}`);
-
-export type App = typeof app;
+logger.info(`🚀 Server running at ${server.hostname}:${server.port}`);
+logger.info(`📡 CORS enabled for: ${config.CORS_ORIGIN}`);
+logger.info(`🔐 GitHub OAuth configured: ${config.OAUTH_CLIENT_ID ? '✓' : '✗'}`);
+logger.info(`🤖 AI Service configured: ${config.AI_API_KEY ? '✓' : '✗ (using fallback)'}`);
+logger.info(`🌍 Environment: ${config.NODE_ENV}`);

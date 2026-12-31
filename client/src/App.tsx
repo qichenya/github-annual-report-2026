@@ -34,7 +34,7 @@ export function App() {
         const user = await fetchUserData(token);
         setUserData(user);
 
-        setLoadingMessage('正在分析 2025 年数据');
+        setLoadingMessage('正在分析 2026 年数据');
         await new Promise(resolve => setTimeout(resolve, 500));
 
         setLoadingMessage('正在计算统计数据');
@@ -60,14 +60,14 @@ export function App() {
   }, [token, userData, setToken, setUserData, setSlidesData, setLoading]);
 
   const handleLogin = () => {
-    const authUrl = import.meta.env.VITE_GITHUB_OAUTH_AUTHORIZE_URL || 'http://localhost:3000/auth/github';
+    const authUrl = import.meta.env.VITE_GITHUB_OAUTH_AUTHORIZE_URL || '/auth/github';
     window.location.href = authUrl;
   };
 
   if (isLoading) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2025'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <LoadingScreen message={loadingMessage} />
@@ -78,7 +78,7 @@ export function App() {
   if (showIntro && slidesData) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2025'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <AnimatePresence mode="wait">
@@ -91,18 +91,18 @@ export function App() {
   if (!token || !userData || !slidesData) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2025'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <div className="flex items-center justify-center min-h-screen bg-black">
           <div className="text-center max-w-md px-4">
             <div className="text-6xl mb-8">📊</div>
             <h1 className="text-5xl font-bold mb-4">
-              GitHub <span className="neon-green neon-glow">2025</span>
+              GitHub <span className="neon-green neon-glow">2026</span>
             </h1>
             <h2 className="text-3xl font-bold mb-6">年度总结</h2>
             <p className="text-gray-400 mb-8">
-              回顾你在 2025 年的代码旅程，看看你的成长和贡献
+              回顾你在 2026 年的代码旅程，看看你的成长和贡献
             </p>
             <Button
               onClick={handleLogin}
@@ -121,7 +121,7 @@ export function App() {
   if (!aiStyle) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2025'}>
+        <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
           <Github className="w-6 h-6 text-white" />
         </div>
         <StyleSelectionSlide />
@@ -131,7 +131,7 @@ export function App() {
 
   return (
     <>
-      <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2025'}>
+      <div className="fixed top-4 right-4 z-50 cursor-pointer hover:opacity-80" onClick={() => window.location.href = 'https://github.com/BingyanStudio/github-annual-report-2026'}>
         <Github className="w-6 h-6 text-white" />
       </div>
       <SlideDeck />

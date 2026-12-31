@@ -38,7 +38,7 @@ export function WelcomeSlide() {
           transition={{ delay: 0.5 }}
           className="text-gray-400 text-xl mb-6"
         >
-          这是你的 GitHub 2025 年度总结
+          这是你的 GitHub 2026 年度总结
         </motion.p>
 
         <motion.div
@@ -49,7 +49,7 @@ export function WelcomeSlide() {
         >
           <div className="bg-[#0a0a0a] border border-white/10 rounded-xl p-4 max-w-md mx-auto">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-gray-400">2025年进度</span>
+              <span className="text-sm text-gray-400">2026年进度</span>
               <span className="text-sm font-bold text-[#10b981]">{getCurrentYearProgress().toFixed(1)}%</span>
             </div>
             <div className="w-full bg-white/5 rounded-full h-2 overflow-hidden">

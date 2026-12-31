@@ -1,36 +1,39 @@
-# GitHub Annual Report 2025 - Backend
+# GitHub Annual Report 2026 - Backend
 
-Backend server built with Elysia.js and Bun runtime.
+基于 Hono 的 API 服务，同时支持 Bun 本地运行和 Cloudflare Workers 部署。
 
-## Setup
+- `app.ts`：跨运行时的 Hono 路由（GitHub OAuth、GraphQL 代理、AI 评论）
+- `index.ts`：Bun 本地服务入口
+- `worker.ts`：Cloudflare Worker 入口
+- `services/`：GitHub 与 AI 服务
+- `utils/env.ts`：配置加载与校验
 
-1. Install dependencies:
+## 本地运行
+
+在项目根目录安装依赖后：
+
 ```bash
-bun install
-```
-
-2. Create `.env` file with your GitHub OAuth credentials:
-```
-OAUTH_CLIENT_ID=your_github_client_id
-OAUTH_CLIENT_SECRET=your_github_client_secret
-```
-
-To get GitHub OAuth credentials:
-- Go to https://github.com/settings/developers
-- Create a new OAuth App
-- Set Authorization callback URL to: `http://localhost:3000/auth/callback`
-
-3. Run the server:
-```bash
+cd server
+cp .env.example .env
+# 填入真实的 OAUTH_CLIENT_ID 和 OAUTH_CLIENT_SECRET
 bun run index.ts
 ```
 
-Server will start at http://localhost:3000
+服务默认运行在 http://localhost:3000 ，本地 OAuth 回调地址为
+`http://localhost:3000/auth/callback`。前端开发服务器会代理 `/api` 和 `/auth`。
+
+## Cloudflare Workers
+
+Worker 配置位于项目根目录的 `wrangler.jsonc`，部署步骤见根目录的 `README.md`。
+Cloudflare 环境变量通过 Worker bindings（`wrangler secret put`）传入，无需
+`process.env`、文件系统或持久化存储。
 
 ## API Endpoints
 
-- `GET /auth/github` - Initiates GitHub OAuth flow
-- `GET /auth/callback` - OAuth callback handler
-- `POST /api/graphql` - Proxy to GitHub GraphQL API
-- `POST /api/ai-comment` - Generate AI comment based on persona
-
+- `GET /api/health`：健康检查
+- `GET /auth/github`：发起 GitHub OAuth
+- `GET /auth/callback`：OAuth 回调并换取 token
+- `POST /api/graphql`：GitHub GraphQL 代理
+- `POST /api/ai-comment`：生成 AI 评论（无密钥时使用兜底文案）
+- `POST /api/ai-comment/stream`：SSE 流式 AI 评论
+- `POST /api/ai-analysis/stream`：SSE 流式代码分析
